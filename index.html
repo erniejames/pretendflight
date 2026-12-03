@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DaydreamAir | Pretend Flight: Fly anywhere. Pay nothing.</title>
+<meta name="description" content="DaydreamAir is a pretend flight experience. Book a pretend flight to every country out of Melbourne, collect passport stamps and pay nothing.">
+<link rel="canonical" href="https://pretendflight.com/">
+<meta property="og:title" content="DaydreamAir | Pretend Flight: Fly anywhere. Pay nothing.">
+<meta property="og:description" content="Book a pretend flight to anywhere in the world. Nothing is actually bought.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pretendflight.com/">
+<meta property="og:site_name" content="DaydreamAir">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e88e5'/%3E%3Ctext x='32' y='43' font-size='28' font-weight='900' text-anchor='middle' fill='%23ffd54a' font-family='Arial'%3EDA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" v-cloak>
+
+  <header class="top">
+    <div class="wrap">
+      <div class="logo" @click="reset()">✈ DaydreamAir<small>MELBOURNE HUB · PAY $0</small></div>
+      <nav>
+        <button :class="{on:view==='book'}" @click="goto('book')">Book</button>
+        <button :class="{on:view==='timetable'}" @click="goto('timetable')">Timetable</button>
+        <button :class="{on:view==='trips'}" @click="goto('trips')">My trips ({{trips.length}})</button>
+        <button :class="{on:view==='passport'}" @click="goto('passport')">🛂 Passport</button>
+      </nav>
+      <div class="tierpill" :class="tier.id" @click="goto('passport')" title="Your Daydream status">{{tier.ic}} {{tier.name}} · {{miles.toLocaleString()}} mi</div>
+      <div class="saved">🎉 Saved {{money(totalSaved)}}</div>
+    </div>
+  </header>
+
+  <!-- ================= BOOK ================= -->
+  <template v-if="view==='book'">
+    <section class="hero" v-if="step==='search'">
+      <div class="wrap hero-in">
+        <div>
+          <span class="pill">NOTHING IS ACTUALLY BOUGHT</span> <span class="pill live">🌍 {{tripsToday.toLocaleString()}} trips booked today · $0 spent</span>
+          <h1>Fly anywhere.<br>Pay nothing.</h1>
+          <p>Every country, every airport, all connecting through our Melbourne hub. Pick a flight, add extras, hit pay, feel great. No money, no plane, all daydream.</p>
+          <p style="margin-top:8px;font-weight:700">Your pretend flight starts here.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 360 480" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="dSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0a3f94"/><stop offset=".35" stop-color="#1f78d6"/><stop offset=".62" stop-color="#7cc3f7"/><stop offset=".72" stop-color="#d9efff"/><stop offset="1" stop-color="#ffffff"/>
+              </linearGradient>
+              <radialGradient id="dSun" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffe98a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe98a" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="dSea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfe3f6"/><stop offset="1" stop-color="#8fb4d9"/>
+              </linearGradient>
+              <linearGradient id="dWingTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dfe6ee"/><stop offset="1" stop-color="#b5c2d1"/>
+              </linearGradient>
+              <linearGradient id="dFlap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e9eef5"/><stop offset="1" stop-color="#a9b8ca"/>
+              </linearGradient>
+              <linearGradient id="dWinglet" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#2a8cf0"/><stop offset="1" stop-color="#0f5fc2"/>
+              </linearGradient>
+              <linearGradient id="dWall" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f4f2ed"/><stop offset="1" stop-color="#d6d2c9"/>
+              </linearGradient>
+              <linearGradient id="dBezel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#b9b5ab"/><stop offset="1" stop-color="#ece9e2"/>
+              </linearGradient>
+              <filter id="dBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+              <clipPath id="dGlass"><rect x="70" y="70" width="220" height="340" rx="100"/></clipPath>
+            </defs>
+
+            <!-- cabin wall -->
+            <rect x="4" y="4" width="352" height="472" rx="56" fill="url(#dWall)"/>
+            <path d="M20 90 Q180 70 340 90" stroke="#c8c4ba" stroke-width="2" fill="none" opacity=".6"/>
+            <path d="M20 400 Q180 420 340 400" stroke="#c8c4ba" stroke-width="2" fill="none" opacity=".6"/>
+            <!-- outer bezel + inner reveal -->
+            <rect x="34" y="34" width="292" height="412" rx="136" fill="url(#dBezel)"/>
+            <rect x="50" y="50" width="260" height="380" rx="124" fill="#a9a59b"/>
+            <rect x="58" y="58" width="244" height="364" rx="118" fill="#e9e6df"/>
+
+            <!-- the world outside -->
+            <g clip-path="url(#dGlass)">
+              <rect x="60" y="60" width="240" height="360" fill="url(#dSky)"/>
+              <circle cx="112" cy="250" r="95" fill="url(#dSun)"/>
+              <!-- thin high clouds -->
+              <ellipse cx="220" cy="150" rx="60" ry="5" fill="#fff" opacity=".35"/>
+              <ellipse cx="130" cy="190" rx="70" ry="4" fill="#fff" opacity=".3"/>
+              <!-- cloud sea -->
+              <rect x="60" y="262" width="240" height="160" fill="url(#dSea)"/>
+              <g fill="#fff">
+                <ellipse cx="90" cy="268" rx="46" ry="14"/><ellipse cx="150" cy="262" rx="40" ry="12"/>
+                <ellipse cx="215" cy="266" rx="46" ry="13"/><ellipse cx="270" cy="262" rx="38" ry="11"/>
+                <ellipse cx="120" cy="300" rx="52" ry="16" opacity=".95"/><ellipse cx="235" cy="320" rx="58" ry="18" opacity=".95"/>
+                <ellipse cx="190" cy="372" rx="70" ry="20" opacity=".95"/><ellipse cx="100" cy="392" rx="60" ry="18"/>
+                <ellipse cx="260" cy="395" rx="46" ry="14"/>
+              </g>
+              <g fill="#9ebfe0" opacity=".55">
+                <ellipse cx="210" cy="345" rx="40" ry="8"/><ellipse cx="120" cy="368" rx="36" ry="7"/><ellipse cx="270" cy="352" rx="26" ry="6"/>
+              </g>
+
+              <!-- WING: leading edge top, trailing edge bottom, root at lower-left -->
+              <g>
+                <!-- soft shadow on the clouds -->
+                <polygon points="80,418 270,282 300,300 300,420" fill="#6f93bb" opacity=".35" filter="url(#dBlur)"/>
+                <!-- main surface -->
+                <polygon points="60,303 268,238 270,276 60,416" fill="url(#dWingTop)"/>
+                <!-- flap band -->
+                <polygon points="60,360 268,257 270,276 60,416" fill="url(#dFlap)"/>
+                <!-- flap seams -->
+                <g stroke="#7f90a6" stroke-width="1.6" opacity=".8" fill="none">
+                  <path d="M60 360 L268 257"/>
+                  <path d="M108 336 L112 386"/>
+                  <path d="M160 311 L164 349"/>
+                  <path d="M214 284 L217 313"/>
+                </g>
+                <!-- panel lines + rivets on the fixed part -->
+                <g stroke="#9aa9bc" stroke-width="1" opacity=".7" fill="none">
+                  <path d="M60 322 L266 252"/><path d="M60 340 L267 256"/>
+                  <path d="M120 300 L124 338"/><path d="M190 270 L193 296"/>
+                </g>
+                <g fill="#8a99ad" opacity=".6">
+                  <circle cx="90" cy="312" r="1.3"/><circle cx="110" cy="306" r="1.3"/><circle cx="130" cy="300" r="1.3"/><circle cx="150" cy="293" r="1.3"/><circle cx="170" cy="287" r="1.3"/><circle cx="190" cy="281" r="1.3"/><circle cx="210" cy="275" r="1.3"/><circle cx="230" cy="268" r="1.3"/>
+                </g>
+                <!-- leading edge highlight + trailing edge -->
+                <path d="M60 303 L268 238" stroke="#fff" stroke-width="3" fill="none"/>
+                <path d="M60 416 L270 276" stroke="#8091a6" stroke-width="2" fill="none"/>
+                <!-- winglet at the tip -->
+                <polygon points="258,238 270,277 276,168 260,152" fill="url(#dWinglet)"/>
+                <polygon points="258,238 270,277 273,262 262,236" fill="#0b4aa3" opacity=".5"/>
+                <path d="M260 152 L276 168" stroke="#fff" stroke-width="2" opacity=".8"/>
+                <g transform="translate(267 210) rotate(-80)">
+                  <text text-anchor="middle" y="5" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="900" fill="#ffd54a">DA</text>
+                </g>
+              </g>
+
+              <!-- glass reflections -->
+              <path d="M70 90 L170 70 L70 270 Z" fill="#fff" opacity=".12"/>
+              <path d="M250 70 L290 100 L290 190 L230 70 Z" fill="#fff" opacity=".08"/>
+            </g>
+
+            <!-- half-pulled window shade -->
+            <clipPath id="dShadeClip"><rect x="70" y="70" width="220" height="340" rx="100"/></clipPath>
+            <g clip-path="url(#dShadeClip)">
+              <rect x="60" y="60" width="240" height="78" fill="#f6f4ef"/>
+              <g stroke="#dcd8cf" stroke-width="2"><path d="M60 82 H300"/><path d="M60 100 H300"/><path d="M60 118 H300"/></g>
+              <rect x="60" y="134" width="240" height="8" fill="#cfcac0"/>
+              <rect x="150" y="140" width="60" height="14" rx="7" fill="#bdb8ad"/>
+            </g>
+            <rect x="70" y="70" width="220" height="340" rx="100" fill="none" stroke="#8d8a80" stroke-width="5"/>
+            <rect x="74" y="74" width="212" height="332" rx="96" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <main class="wrap">
+      <div class="stepper" v-if="step!=='search' || true">
+        <span v-for="(s,i) in stepNames" :key="s[0]" :class="{on:i===stepIndex,done:stepIndex>i}">{{stepIndex>i?'✓ ':''}}{{s[1]}}</span>
+      </div>
+
+      <!-- SEARCH -->
+      <div v-if="step==='search'" class="card fotd">
+        <div>
+          <span class="tag fotd-tag">✨ FLIGHT OF THE DAY</span>
+          <div class="fotd-t">Melbourne → <b>{{fotd.city}}</b>, {{fotd.country}}</div>
+          <div class="hint">100% off · <b>2× Daydream Miles</b> · ends in <b class="mono">{{fotdLeft}}</b></div>
+        </div>
+        <button class="btn" @click="grabFotd()">Grab it →</button>
+      </div>
+
+      <div v-if="step==='search'" class="layout">
+        <div class="card">
+          <div class="row" style="margin-bottom:14px">
+            <div class="seg">
+              <button :class="{on:mode==='dom'}" @click="setMode('dom')">🇦🇺 Domestic</button>
+              <button :class="{on:mode==='intl'}" @click="setMode('intl')">🌍 International</button>
+            </div>
+            <div class="seg">
+              <button :class="{on:trip==='oneway'}" @click="trip='oneway'">One way</button>
+              <button :class="{on:trip==='return'}" @click="trip='return'">Return</button>
+            </div>
+            <span class="sp"></span>
+            <button class="btn alt sm" @click="surprise()">🎲 Surprise me</button>
+          </div>
+
+          <div class="grid pairs">
+            <div v-if="mode==='dom'" style="grid-column:1/-1">
+              <label class="f">Country</label>
+              <select v-model="domIso" @change="onDomCountry()">
+                <option v-for="c in domCountries" :key="c.iso" :value="c.iso">{{c.name}}</option>
+              </select>
+            </div>
+            <div v-if="mode==='intl'">
+              <label class="f">From country</label>
+              <select v-model="fromIso" @change="onFromCountry()">
+                <optgroup v-for="g in countryGroups" :key="g.region" :label="g.region">
+                  <option v-for="c in g.items" :key="c.iso" :value="c.iso">{{c.name}}</option>
+                </optgroup>
+              </select>
+            </div>
+            <div>
+              <label class="f">From airport</label>
+              <select v-model="fromCode">
+                <option v-for="a in fromAirports" :key="a.code" :value="a.code">{{airportLabel(a)}}</option>
+              </select>
+            </div>
+            <div style="grid-column:1/-1;margin:-4px 0">
+              <button class="btn alt sm" @click="swap()" title="Swap from and to">⇅ Swap from / to</button>
+            </div>
+            <div v-if="mode==='intl'">
+              <label class="f">To country</label>
+              <select v-model="toIso" @change="onToCountry()">
+                <optgroup v-for="g in countryGroups" :key="g.region" :label="g.region">
+                  <option v-for="c in g.items" :key="c.iso" :value="c.iso">{{c.name}}</option>
+                </optgroup>
+              </select>
+            </div>
+            <div>
+              <label class="f">To airport</label>
+              <select v-model="toCode">
+                <option v-for="a in toAirports" :key="a.code" :value="a.code">{{airportLabel(a)}}</option>
+              </select>
+            </div>
+            <div>
+              <label class="f">Depart</label>
+              <input type="date" v-model="departDate" :min="today">
+            </div>
+            <div v-if="trip==='return'">
+              <label class="f">Return</label>
+              <input type="date" v-model="returnDate" :min="departDate">
+            </div>
+            <div>
+              <label class="f">Travellers</label>
+              <input type="number" min="1" max="9" v-model.number="pax">
+            </div>
+          </div>
+
+          <p class="hint" v-if="routeText">
+            🧭 Route: <b>{{routeText}}</b><br>
+            <span v-if="viaHub">All international trips connect through our Melbourne hub. International = 1 flight a day per route, so the connection may be overnight.</span>
+            <span v-else-if="isIntl">International = 1 flight a day on this route.</span>
+            <span v-else>Domestic = 4 flights a day. Smaller airports connect through their country's major airport.</span>
+          </p>
+          <p v-if="error" style="color:#d4145a;font-weight:700">{{error}}</p>
+          <div class="row" style="margin-top:8px">
+            <button class="btn" @click="doSearch()">Find free flights →</button>
+            <span class="coupon">ZERO100 · 100% off · auto-applied</span>
+          </div>
+        </div>
+        <aside>
+          <div class="card" style="padding:12px;margin-bottom:14px">
+            <b>Your route</b>
+            <p class="hint" style="margin:2px 0 8px" v-if="routeNodes.length">{{routeText}}</p>
+            <map-box :nodes="routeNodes" :animate="true" height="280px"></map-box>
+          </div>
+          <ad-slot kind="side"></ad-slot>
+        </aside>
+      </div>
+
+      <!-- RESULTS -->
+      <div v-if="step==='outbound'" class="layout">
+        <div>
+          <h2 class="sec">Outbound: {{fromA.city}} → {{toA.city}} <small class="hint">{{S.date(outList[0].depUtc,fromA.tz)}}</small></h2>
+          <p class="hint">Route: {{routeText}}. Times are local to each airport (approx.).</p>
+          <div class="card dest" v-if="destInfo">
+            <div class="dest-h">🌐 Meet <b>{{destInfo.city}}</b>, {{destInfo.country}}</div>
+            <div class="dest-hello">“{{destInfo.hello}}!” <span class="hint" v-if="destInfo.lang">· {{destInfo.lang}}</span></div>
+            <p class="dest-fact">💡 {{destInfo.fact}}</p>
+            <div class="dest-row">
+              <span>🕒 {{destInfo.localTime}} there now · {{destInfo.timeDiff}}</span>
+              <span>📏 {{destInfo.km}} km from Melbourne</span>
+              <span>🌤 ~{{destInfo.temp}}°C · {{destInfo.cond}} <small class="hint">(imaginary forecast)</small></span>
+            </div>
+          </div>
+          <ad-slot kind="banner"></ad-slot>
+          <it-card v-for="it in outList" :key="it.id" :it="it" :pax="pax" @pick="c=>pickOut(it,c)"></it-card>
+          <button class="btn alt" @click="step='search'">← Change search</button>
+        </div>
+        <aside class="stick">
+          <div class="card" style="padding:12px;margin-bottom:14px">
+            <b>Flight path</b>
+            <p class="hint" style="margin:2px 0 8px">{{routeText}}</p>
+            <map-box :nodes="routeNodes" :animate="true" height="300px"></map-box>
+          </div>
+          <ad-slot kind="side"></ad-slot>
+        </aside>
+      </div>
+
+      <div v-if="step==='inbound'" class="layout">
+        <div>
+          <h2 class="sec">Return: {{toA.city}} → {{fromA.city}}</h2>
+          <ad-slot kind="banner"></ad-slot>
+          <div v-if="!inList.length" class="card">
+            <b>No connecting flights after your arrival on that date.</b>
+            <p class="hint">Try a later return date.</p>
+            <button class="btn alt" @click="step='search'">← Change dates</button>
+          </div>
+          <it-card v-for="it in inList" :key="it.id" :it="it" :pax="pax" @pick="c=>pickIn(it,c)"></it-card>
+          <button class="btn alt" @click="step='outbound'">← Back to outbound</button>
+        </div>
+        <aside class="stick">
+          <div class="card" style="padding:12px;margin-bottom:14px">
+            <b>Flight path (return)</b>
+            <p class="hint" style="margin:2px 0 8px">{{routeText.split(' → ').reverse().join(' → ')}}</p>
+            <map-box :nodes="routeNodes.slice().reverse()" :animate="true" height="300px"></map-box>
+          </div>
+          <ad-slot kind="side"></ad-slot>
+        </aside>
+      </div>
+
+      <!-- EXTRAS -->
+      <div v-if="step==='addons'" class="layout">
+        <div>
+          <h2 class="sec">Pick your extras</h2>
+          <p class="hint">Everything is free. Take it all. Why not.</p>
+          <div class="grid" style="gap:10px">
+            <div v-for="a in ADDONS" :key="a.id" class="addon" :class="{on:addons[a.id]}" @click="toggleAddon(a.id)">
+              <span class="ic">{{a.ic}}</span>
+              <div class="sp"><div class="nm">{{a.name}}</div><div class="hint">{{a.desc}}</div></div>
+              <div style="text-align:right"><span class="old">{{money(a.retail)}}</span><br><b style="color:var(--green)">FREE</b></div>
+              <div class="chk">{{addons[a.id]?'✓':''}}</div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:16px">
+            <button class="btn alt" @click="step=(trip==='return'?'inbound':'outbound')">← Back</button>
+            <button class="btn" @click="toPassengers()">Continue →</button>
+          </div>
+        </div>
+        <aside>
+          <div class="card sum">
+            <h3>Your trip</h3>
+            <div class="ln"><span>Flights ({{pax}} pax)</span><span class="old">{{money(flightsRetail)}}</span></div>
+            <div class="ln"><span>Extras</span><span class="old">{{money(addonsRetail)}}</span></div>
+            <div class="ln tot"><b>You pay</b><span class="big">$0.00</span></div>
+            <div class="save">You're saving {{money(retailTotal)}}!</div>
+          </div>
+          <ad-slot kind="side" style="margin-top:14px"></ad-slot>
+        </aside>
+      </div>
+
+      <!-- PASSENGERS -->
+      <div v-if="step==='passengers'" class="layout">
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">Who's flying? (nobody)</h2>
+          <div class="grid g2" v-for="(p,i) in passengers" :key="i" style="margin-bottom:10px">
+            <div><label class="f">Traveller {{i+1}} first name</label><input type="text" v-model="p.first" autocomplete="off"></div>
+            <div><label class="f">Last name</label><input type="text" v-model="p.last" autocomplete="off"></div>
+          </div>
+          <label class="f">Email for your imaginary confirmation</label>
+          <input type="email" v-model="email" placeholder="you@example.com">
+          <p class="hint">Nothing leaves this page. Details are only kept in your own browser.</p>
+          <div class="row" style="margin-top:10px">
+            <button class="btn alt" @click="step='addons'">← Back</button>
+            <button class="btn" :disabled="!passOk" @click="step='checkout'">To checkout →</button>
+          </div>
+        </div>
+        <aside><ad-slot kind="side"></ad-slot></aside>
+      </div>
+
+      <!-- CHECKOUT -->
+      <div v-if="step==='checkout'" class="layout">
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">Checkout</h2>
+          <div class="card" style="box-shadow:none;margin-bottom:12px" v-for="(f,k) in [sel.out, sel.inn].filter(Boolean)" :key="k">
+            <b>{{k===0?'Outbound':'Return'}}: {{AIR[f.it.from].city}} → {{AIR[f.it.to].city}}</b>
+            <div class="hint">{{S.date(f.it.depUtc,AIR[f.it.from].tz)}} · {{tm(f.it.depUtc,f.it.from)}} → {{tm(f.it.arrUtc,f.it.to)}} · {{cabinName(f.cabin)}} · {{f.it.legs.map(l=>l.flight).join(' + ')}}</div>
+          </div>
+          <div class="hint" v-if="ADDONS.some(a=>addons[a.id])">Extras: {{ADDONS.filter(a=>addons[a.id]).map(a=>a.name).join(', ')}}</div>
+          <p><b>Payment method:</b> Nothing. 🫙 <span class="coupon">ZERO100 applied</span></p>
+          <div class="row">
+            <button class="btn alt" @click="step='passengers'">← Back</button>
+            <button class="btn" @click="pay()">Pay $0.00 →</button>
+          </div>
+        </div>
+        <aside>
+          <div class="card sum">
+            <h3>Order summary</h3>
+            <div class="ln"><span>Flights</span><span class="old">{{money(flightsRetail)}}</span></div>
+            <div class="ln"><span>Extras</span><span class="old">{{money(addonsRetail)}}</span></div>
+            <div class="ln"><span>Discount ZERO100</span><span style="color:var(--green)">−{{money(retailTotal)}}</span></div>
+            <div class="ln tot"><b>Total</b><span class="big">$0.00</span></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- PROCESSING -->
+      <div v-if="step==='processing'" class="card proc">
+        <div class="spin"></div>
+        <h2 style="margin:0">{{procMsg}}</h2>
+      </div>
+
+      <!-- DONE -->
+      <div v-if="step==='done' && booking">
+        <div class="card" style="text-align:center;margin:20px 0">
+          <p class="big-ok">🎉 You're booked!</p>
+          <p>Booking <b>{{booking.pnr}}</b> · {{routeOf(booking)}} · you paid <b style="color:var(--green)">$0.00</b> and saved {{money(booking.retail)}}.</p>
+          <p class="hint"><b>Nothing was actually bought.</b> This is a pretend ticket for a plane that doesn't exist. Please don't turn up at an airport.</p>
+          <button class="btn" @click="reset()">Book another free trip</button>
+          <a v-if="tipUrl" class="btn alt" :href="tipUrl" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">☕ Tip the pilot</a>
+        </div>
+        <ticket-view :b="booking" :tier="tier" :miles="miles"></ticket-view>
+      </div>
+
+      <ad-slot kind="banner" v-if="step!=='processing'"></ad-slot>
+    </main>
+  </template>
+
+  <!-- ================= TIMETABLE ================= -->
+  <main class="wrap" v-if="view==='timetable'">
+    <h2 class="sec">Timetable — every airport, every day</h2>
+    <p class="hint">Daily schedule. <b>International</b> = 1 flight a day, landing at each country's major airport first. <b>Domestic</b> = 4 flights a day, including onward flights from that major airport to smaller airports. Times are local.</p>
+    <div class="seg">
+      <button :class="{on:ttDir==='out'}" @click="ttDir='out'">Departing from</button>
+      <button :class="{on:ttDir==='in'}" @click="ttDir='in'">Arriving to Melbourne</button>
+    </div>
+    <div class="tt-filters">
+      <input type="text" v-model="ttQuery" placeholder="Search country, city or code…" style="max-width:280px">
+      <button class="chip" :class="{on:ttRegion==='All'}" @click="ttRegion='All'">All</button>
+      <button class="chip" v-for="r in regions" :key="r" :class="{on:ttRegion===r}" @click="ttRegion=r">{{r}}</button>
+    </div>
+    <ad-slot kind="banner"></ad-slot>
+    <div class="card tbl" style="padding:8px">
+      <table class="tt">
+        <thead><tr><th>Country</th><th>Route</th><th>Type</th><th>Flights (dep → arr)</th><th>Duration</th></tr></thead>
+        <tbody v-for="c in ttCountries" :key="c.iso">
+          <tr>
+            <td class="c" @click="ttToggle(c.iso)">{{ttOpen[c.iso]?'▾':'▸'}} {{c.name}}</td>
+            <td>{{AIR[ttFirst(c.iso).row.from].city}} → {{AIR[ttFirst(c.iso).row.to].city}} <span class="hint">({{ttFirst(c.iso).row.from}}–{{ttFirst(c.iso).row.to}})</span></td>
+            <td><span class="tag" :class="ttFirst(c.iso).row.type">{{ttFirst(c.iso).row.type==='intl'?'International · 1/day':'Domestic · 4/day'}}</span></td>
+            <td class="times"><span v-for="f in ttFirst(c.iso).row.flights" :key="f.no">{{f.dep}} → {{f.arr}}<sup v-if="f.plus">+{{f.plus}}</sup> · {{f.no}}</span></td>
+            <td>{{fmtDur(ttFirst(c.iso).row.dur)}}</td>
+          </tr>
+          <template v-if="ttOpen[c.iso]">
+            <tr class="sub" v-for="r in ttRows(c.iso).slice(1)" :key="r.airport.code">
+              <td></td>
+              <td>↳ {{AIR[r.row.from].city}} → {{AIR[r.row.to].city}} <span class="hint">({{r.row.from}}–{{r.row.to}})</span></td>
+              <td><span class="tag" :class="r.row.type">{{r.row.type==='intl'?'International · 1/day':'Domestic · 4/day'}}</span></td>
+              <td class="times"><span v-for="f in r.row.flights" :key="f.no">{{f.dep}} → {{f.arr}}<sup v-if="f.plus">+{{f.plus}}</sup> · {{f.no}}</span></td>
+              <td>{{fmtDur(r.row.dur)}}</td>
+            </tr>
+            <tr class="sub" v-if="ttRows(c.iso).length===1"><td colspan="5" class="hint">No smaller airports in this country yet. The major airport is the only stop.</td></tr>
+          </template>
+        </tbody>
+      </table>
+      <p class="hint" style="padding:0 8px" v-if="!ttCountries.length">Nothing matches that search.</p>
+    </div>
+  </main>
+
+  <!-- ================= PASSPORT ================= -->
+  <main class="wrap" v-if="view==='passport'">
+    <h2 class="sec">🛂 My passport</h2>
+    <div class="card passcard" :class="tier.id">
+      <div class="row">
+        <div><div class="hint">DAYDREAM MILES</div><div class="bigmi">{{miles.toLocaleString()}} <small>mi</small></div></div>
+        <span class="sp"></span>
+        <div class="tierbig">{{tier.ic}} {{tier.name}}</div>
+      </div>
+      <div class="bar"><i :style="{width: tierPct+'%'}"></i></div>
+      <div class="hint">{{nextTier ? (nextTier.min - miles).toLocaleString() + ' mi to ' + nextTier.name : 'Top status reached 🎉'}} · Status levels: Silver 10,000 · Gold 30,000 · Platinum 75,000</div>
+    </div>
+
+    <div class="grid g2 stats">
+      <div class="card stat"><small>Trips booked</small><b>{{stat.trips}}</b></div>
+      <div class="card stat"><small>Countries stamped</small><b>{{stat.countries}} <span class="hint">/ {{Object.keys(CTRY).length}}</span></b></div>
+      <div class="card stat"><small>World regions</small><b>{{stat.regions}} <span class="hint">/ 6</span></b></div>
+      <div class="card stat"><small>Retail value saved</small><b>{{money(stat.saved)}}</b></div>
+    </div>
+    <div class="row" style="margin:12px 0">
+      <span class="chip" v-for="r in regionHit" :key="r.r" :class="{on:r.got}">{{r.got?'✓ ':''}}{{r.r}}</span>
+    </div>
+
+    <div class="card" style="padding:12px;margin-bottom:14px" v-if="stampCodes.length">
+      <b>Where you've landed</b>
+      <map-box :dots="stampCodes" height="300px"></map-box>
+    </div>
+
+    <h2 class="sec">Stamps</h2>
+    <div class="card" v-if="!stamps.length">Your passport is empty. Every country you land in (even a transit!) gets a stamp. <button class="btn sm" @click="goto('book')">Book a trip</button></div>
+    <div class="stamps">
+      <div class="stamp" v-for="s in stamps" :key="s.iso" :class="'h'+s.hue" :style="{transform:'rotate('+s.rot+'deg)'}">
+        <small>DAYDREAMAIR · ARRIVED</small><b>{{s.code}}</b><span>{{s.name}}</span><em>{{s.when}}</em>
+      </div>
+    </div>
+
+    <h2 class="sec">Badges <small class="hint">{{badges.filter(x=>x.got).length}} / {{badges.length}}</small></h2>
+    <div class="badges">
+      <div class="badge" v-for="b in badges" :key="b.id" :class="{got:b.got}">
+        <span class="bic">{{b.got ? b.ic : '🔒'}}</span>
+        <div><b>{{b.name}}</b><div class="hint">{{b.desc}}</div></div>
+      </div>
+    </div>
+  </main>
+  <!-- ================= TRIPS ================= -->
+  <main class="wrap" v-if="view==='trips'">
+    <h2 class="sec">My free trips</h2>
+    <div class="card" v-if="!trips.length">No trips yet. Go book some nothing. <button class="btn sm" @click="goto('book')">Book now</button></div>
+    <div class="card" v-for="b in trips" :key="b.pnr" style="margin-bottom:10px">
+      <div class="row"><b>{{b.pnr}}</b> <span>{{routeOf(b)}}</span> <span class="tag">{{b.trip==='return'?'Return':'One way'}}</span><span class="sp"></span><span class="old">{{money(b.retail)}}</span><b style="color:var(--green)">$0.00</b></div>
+      <div class="hint">{{b.passengers.map(p=>p.first+' '+p.last).join(', ')}} · {{dt(b.out.it.depUtc,b.out.it.from)}} · {{b.out.it.legs.map(l=>l.flight).join(' + ')}}</div>
+      <div style="margin-top:10px"><button class="btn sm" @click="openTrip = (openTrip===b.pnr ? '' : b.pnr)">{{openTrip===b.pnr ? 'Hide ticket' : '🎫 View ticket'}}</button></div>
+      <div v-if="openTrip===b.pnr" style="margin-top:14px"><ticket-view :b="b" :tier="tier" :miles="miles"></ticket-view></div>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <div class="flinks">
+      <a href="about.html">About</a> · <a href="privacy.html">Privacy &amp; cookies</a> · <button class="linklike" @click="consentOpen = true">Cookie settings</button>
+      <template v-if="tipUrl"> · <a :href="tipUrl" target="_blank" rel="noopener">☕ Tip the pilot</a></template>
+    </div>
+    <div style="margin-bottom:6px"><b>✈ DaydreamAir</b> · your pretend flight starts at PretendFlight.com</div>
+    DaydreamAir is a parody "nothing is bought" toy. No tickets are sold, no flights exist, no money moves. Schedules are fictional.
+  </footer>
+
+  <!-- cookie consent -->
+  <div class="consent" v-if="consentOpen" role="dialog" aria-label="Cookie choices">
+    <div>
+      <b>🍪 Cookies, briefly</b>
+      <p>DaydreamAir saves your trips and passport in your own browser. We would also like to show Google ads, which use cookies. Ads only load if you say yes. <a href="privacy.html">Read the details</a>.</p>
+    </div>
+    <div class="row">
+      <button class="btn sm" @click="setConsent('yes')">Accept ads</button>
+      <button class="btn alt sm" @click="setConsent('no')">No thanks</button>
+    </div>
+  </div>
+
+  <!-- someone just booked -->
+  <div class="toasts" :class="{up: consentOpen}" aria-live="polite">
+    <div class="toast" v-for="t in toasts" :key="t.id" @click="toastClick(t)" title="Book this trip too">
+      <span class="ic">🛫</span>
+      <div><b>{{t.name}}</b> from {{t.from}} just booked<br>{{t.org}} → {{t.dst}}, {{t.country}} ({{t.cabin}})<small>just now · tap to book it too</small></div>
+    </div>
+  </div>
+  <canvas id="confetti"></canvas>
+</div>
+
+<script src="config.js"></script>
+<script src="vue.global.prod.js"></script>
+<script src="leaflet.js"></script>
+<script src="worldland.js"></script>
+<script src="data.js"></script>
+<script src="places.js"></script>
+<script src="schedule.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

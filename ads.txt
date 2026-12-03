@@ -1,0 +1,6 @@
+# ads.txt for DaydreamAir
+# When AdSense approves the site, replace the line below with your own publisher id
+# (AdSense shows the exact line under Sites > ads.txt) and remove the leading "# ".
+# This file must be served from the site root, e.g. https://pretendflight.com/ads.txt
+#
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
