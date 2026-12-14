@@ -108,7 +108,7 @@
   }
 
   // ---- fares: everything is retail "value" only, you pay $0 ----
-  const MULT = { intl: { economy: 1, premium: 1.8, business: 3.6 }, dom: { economy: 1, premium: 1.5, business: 2.6 } };
+  const MULT = { intl: { economy: 1, premium: 1.8, business: 3.6, first: 6.5 }, dom: { economy: 1, premium: 1.5, business: 2.6, first: 4.2 } };
   function legFare(l, cabin) {
     const base = l.type === 'intl' ? 70 + l.dist * 0.12 : 45 + l.dist * 0.15;
     return Math.round(base * MULT[l.type][cabin] / 10) * 10 - 1;
