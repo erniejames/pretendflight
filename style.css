@@ -450,3 +450,31 @@ footer{color:var(--mut)}
 @media(max-width:760px){.ife-shelf{grid-template-columns:repeat(5,42%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.ife-film{scroll-snap-align:start}.ife-title{font-size:20px}.ife-view{aspect-ratio:16/9}}
 @media(prefers-reduced-motion:reduce){.ife-c{animation:none;left:30%}}
 .ife-screen{max-width:720px;margin-left:auto;margin-right:auto}.ife-view{aspect-ratio:16/9}.ife-shelf{max-width:760px}
+/* real prices, booked screen, tickets */
+.cabin .fare{display:flex;flex-direction:column;gap:1px;margin-top:6px}
+.cabin .fare b{font-family:var(--head);font-size:24px;font-weight:500;color:var(--navy)}
+.cabin .fare small{font-size:12px;color:var(--mut)}
+.cabin.cb-first .fare b{color:#ffd76a}
+.cabin.cb-first .fare small{color:#cdbb85}
+.aprice{text-align:right;line-height:1.3}
+.aprice b{font-size:17px;font-weight:700;color:var(--navy)}
+.aprice small{display:block;color:var(--mut);font-size:12px}
+.sum .big{color:var(--navy)}
+svg.pln{width:1em;height:1em;fill:currentColor;vertical-align:-.13em}
+.tk-plane{width:30px;height:30px;fill:var(--ta);flex:0 0 30px}
+.tk-pl2{width:18px;height:18px;fill:var(--ta);vertical-align:-3px;margin:0 3px}
+.tk-brand .pln{margin-right:4px}
+.tkt.tk-first .tk-plane,.tkt.tk-first .tk-brand .pln,.tkt.tk-first .tk-pl2{fill:#ffd76a}
+.simplane{top:-9px;line-height:0}
+.simplane svg.pln{width:22px;height:22px;fill:var(--navy);filter:drop-shadow(0 1px 1px rgba(255,255,255,.8))}
+.card.booked-card{text-align:center}
+.okmark{width:64px;height:64px;border-radius:50%;background:#1f9d55;margin:6px auto 12px;display:grid;place-items:center;animation:okPop .5s cubic-bezier(.2,1.4,.4,1) both}
+.okmark svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes okPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.big-ok{color:#1f9d55}
+.reveal{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:14px 0 6px}
+.reveal>div{background:var(--bg);border-radius:12px;padding:12px 22px;min-width:180px}
+.reveal small{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.reveal b{font-family:var(--head);font-size:28px;font-weight:500}
+.reveal b.zero{color:#1f9d55}
+@media(prefers-reduced-motion:reduce){.okmark{animation:none}}

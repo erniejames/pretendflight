@@ -15,7 +15,7 @@
     { id: 'seat', ic: 'M7 3a2 2 0 0 1 2 2v7h7a2 2 0 0 1 2 2v1H9a2 2 0 0 1-2-2zM10 15l-1.5 5M16 15l1.5 5', name: 'Choose your seat', desc: 'Window, aisle, or "emotionally close to the exit".', retail: 25 },
     { id: 'legroom', ic: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4', name: 'Extra legroom', desc: 'Stretch like nobody is watching.', retail: 45 },
     { id: 'meal', ic: 'M5 17a7 7 0 0 1 14 0M12 10V8M10.5 8h3M3 17h18M5 20h14', name: 'Chef meal upgrade', desc: 'Pre-order something hot and suspiciously nice.', retail: 28 },
-    { id: 'lounge', ic: 'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM5 17v2M19 17v2', name: 'Lounge access', desc: 'Free sparkling water and a very comfy chair.', retail: 55 },
+    { id: 'lounge', ic: 'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM5 17v2M19 17v2', name: 'Lounge access', desc: 'Sparkling water and a very comfy chair.', retail: 55 },
     { id: 'priority', ic: 'M13 3L5 14h6l-1 7 8-11h-6z', name: 'Priority boarding', desc: 'Be first. Feel superior. Get a head start on nothing.', retail: 20 },
     { id: 'wifi', ic: 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01', name: 'Inflight Wi-Fi', desc: 'Scroll above the clouds.', retail: 15 },
     { id: 'insure', ic: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', name: 'Travel insurance', desc: 'Covers everything, since nothing is happening.', retail: 89 },
@@ -24,7 +24,7 @@
     { id: 'pilot', ic: 'M3 10c3-4 15-4 18 0l-2 2H5zM6 12v1a6 6 0 0 0 12 0v-1M12 7v1M9.5 16a3 3 0 0 0 5 0', name: 'Emotional support pilot', desc: 'Says "we are cruising at altitude" just for you.', retail: 35 },
   ];
   const NAMES = ['Sofia', 'Liam', 'Aiko', 'Mateo', 'Priya', 'Noah', 'Amara', 'Chen', 'Olga', 'Kofi', 'Fatima', 'Lucas', 'Hana', 'Diego', 'Zara', 'Ethan', 'Mei', 'Omar', 'Isla', 'Tane', 'Yuki', 'Ravi', 'Lea', 'Jack', 'Nia'];
-  const PROC = ['Charging your card exactly $0.00…', 'Convincing the pilot…', 'Printing an imaginary ticket…', 'Releasing dopamine…', 'Polishing the nonexistent plane…'];
+  const PROC = ['Processing your payment…', 'Convincing the pilot…', 'Printing an imaginary ticket…', 'Releasing dopamine…', 'Polishing the nonexistent plane…'];
 
   const allAirports = Object.values(AIR);
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
@@ -68,7 +68,7 @@
         <button class="cabin" :class="'cb-'+c.id" v-for="c in CABINS" :key="c.id" @click="$emit('pick',c.id)">
           <h4>{{c.name}}</h4>
           <ul><li v-for="p in c.perks" :key="p">{{p}}</li></ul>
-          <div><span class="old">{{money(fare(c.id))}}</span> <span class="free">$0</span></div>
+          <div class="fare"><b>{{money(fare(c.id))}}</b><small>per traveller</small><small v-if="pax>1">{{money(fare(c.id)*pax)}} for {{pax}}</small></div>
           <span class="go">Pick this →</span>
         </button>
       </div>
@@ -312,6 +312,7 @@
     x.fillText(tier.name + ' · ' + miles.toLocaleString() + ' Daydream Miles', 52, 484);
     x.fillStyle = '#fff'; x.font = '900 36px "Segoe UI", Arial, sans-serif'; x.fillText('Fly anywhere. Pay nothing.', 50, 556);
     x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '600 15px "Segoe UI", Arial, sans-serif'; x.fillText('Nothing was actually bought. DaydreamAir is a parody.', 52, 592);
+    x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '800 30px "Segoe UI", Arial, sans-serif'; x.fillText('pretendflight.com', 1150, 592); x.textAlign = 'left';
 
     // mini world map
     const mx = 610, my = 80, mw = 540, s = mw / 360, mh = 145 * s;
@@ -377,7 +378,7 @@
   ];  const FlightSim = {
     props: ['b'],
     components: { 'ad-slot': AdSlot },
-    data: () => ({ AIR, meals: SIM_MEALS, films: SIM_FILMS, f: 0, started: false, finished: false, meal: '', timer: null, film: null, adLeft: 0, mf: 0, mPaused: false, mTimer: null }),
+    data: () => ({ AIR, meals: SIM_MEALS, films: SIM_FILMS, t: 0, f: 0, started: false, finished: false, meal: '', timer: null, film: null, adLeft: 0, mf: 0, mPaused: false, mTimer: null }),
     computed: {
       legs() { return legsOf(this.b); },
       totalDur() { return this.legs.reduce((s, l) => s + l.dur, 0); },
@@ -397,7 +398,7 @@
         const f = this.cur.lf;
         if (!this.started) return 'Boarding';
         if (this.finished) return 'Arrived';
-        return f < .05 ? 'Taxi & take-off' : f < .15 ? 'Climbing' : f < .85 ? 'Cruising' : f < .96 ? 'Descending' : 'Landing';
+        return f < .08 ? 'Taxi & take-off' : f < .2 ? 'Climbing' : f < .82 ? 'Cruising' : f < .94 ? 'Descending' : 'Landing';
       },
       remaining() { return S.dur(Math.round(this.totalDur * (1 - this.f))); },
       line() {
@@ -406,7 +407,7 @@
         if (ph === 'Boarding') return 'Welcome aboard DaydreamAir. Please stow your imagination in the overhead locker.';
         if (ph === 'Taxi & take-off') return 'Cabin crew, prepare for take-off. Fasten your seatbelts. There is nothing to be afraid of.';
         if (ph === 'Climbing') return 'We are climbing to 35,000 feet. Your wallet remains at zero feet.';
-        if (ph === 'Cruising') return cruise[Math.floor(this.f * 40) % cruise.length];
+        if (ph === 'Cruising') return cruise[Math.floor(this.t / 10) % cruise.length];
         if (ph === 'Descending') return 'We are starting our descent. Please return your tray table and your dreams to the upright position.';
         if (ph === 'Landing') return 'Welcome to ' + city + '! Thank you for flying DaydreamAir.';
         return 'You have arrived. Your passport has been stamped.';
@@ -421,9 +422,9 @@
       start() {
         this.started = true; this.finished = false; this.f = 0; this.meal = '';
         clearInterval(this.timer);
-        const secs = Math.min(70, 16 + this.legs.length * 12);
+        const secs = Math.min(240, 60 + this.legs.length * 40); this.t = 0;
         this.timer = setInterval(() => {
-          this.f = Math.min(1, this.f + 0.1 / secs);
+          this.t += 0.1; this.f = Math.min(1, this.f + 0.1 / secs);
           if (this.f >= 1) { this.finished = true; clearInterval(this.timer); }
         }, 100);
       },
@@ -434,7 +435,7 @@
         this.mTimer = setInterval(() => {
           if (this.adLeft > 0) { this.adLeft = Math.max(0, +(this.adLeft - 0.1).toFixed(1)); return; }
           if (this.mPaused) return;
-          this.mf = Math.min(1, this.mf + 0.1 / 30);
+          this.mf = Math.min(1, this.mf + 0.1 / 60);
           if (this.mf >= 1) clearInterval(this.mTimer);
         }, 100);
       },
@@ -446,14 +447,14 @@
       <div class="card sim">
         <div class="row">
           <b class="card-t">In-flight experience</b><span class="sp"></span>
-          <button class="btn sm" v-if="!started" @click="start()">Board now →</button>
+          <button class="btn sm" v-if="!started" @click="start()">Let's fly!</button>
           <button class="btn alt sm" v-else-if="finished" @click="start()">Fly again</button>
         </div>
         <div class="simline">{{line}}</div>
         <template v-if="started">
           <div class="simleg">{{leg.flight}} · {{AIR[leg.from].city}} → {{AIR[leg.to].city}} <span class="tag">{{phase}}</span>
             <span class="hint" v-if="legs.length>1"> · flight {{cur.i+1}} of {{legs.length}}</span></div>
-          <div class="simbar"><i :style="{width: (cur.lf*100)+'%'}"></i><span class="simplane" :style="{left: (cur.lf*100)+'%'}">✈</span></div>
+          <div class="simbar"><i :style="{width: (cur.lf*100)+'%'}"></i><span class="simplane" :style="{left: (cur.lf*100)+'%'}"><svg class="pln" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12L15 10L9 3H7L10.5 10L5 10.5L3 7.5H1.5L3 12L1.5 16.5H3L5 13.5L10.5 14L7 21H9L15 14Z"/></svg></span></div>
           <div class="simstats">
             <div><small>Altitude</small><b>{{alt.toLocaleString()}} ft</b></div>
             <div><small>Ground speed</small><b>{{speed}} km/h</b></div>
@@ -508,8 +509,12 @@
         const o = of(this.b.out);
         return this.b.inn ? o.concat(of(this.b.inn).slice(1)) : o;
       },
-      names() { return this.b.passengers.map((p) => p.first + ' ' + p.last).join(', '); },
-      shareText() { return 'I just flew ' + AIR[this.b.out.it.from].city + ' → ' + AIR[this.b.out.it.to].city + ' for $0.00 on DaydreamAir ✈️ (nothing was actually bought!)'; },
+      tickets() {
+        const out = []; let n = 0;
+        [this.b.out, this.b.inn].filter(Boolean).forEach((f, k) => f.it.legs.forEach((l) => this.b.passengers.forEach((p, pi) => out.push({ f, k, l, p, pi, n: n++ }))));
+        return out;
+      },
+      shareText() { return 'I just flew ' + AIR[this.b.out.it.from].city + ' → ' + AIR[this.b.out.it.to].city + ' for $0.00 on DaydreamAir (nothing was actually bought!) Take your own pretend flight at pretendflight.com'; },
     },
     methods: {
       tm(utc, code) { return S.time(utc, AIR[code].tz); },
@@ -517,12 +522,9 @@
       cab(id) { return CAB_NAMES[id] || id; },
       tagline(id) { return TAGLINE[id] || ''; },
       dur: (m) => S.dur(m),
-      seats(f, l) {
-        const r = SEATS[f.cabin] || SEATS.economy;
-        return this.b.passengers.map((p, i) => {
-          const h = S.hash(this.b.pnr + l.flight + i);
-          return (r[0] + h % (r[1] - r[0] + 1)) + r[2][Math.floor(h / 8) % r[2].length];
-        }).join(', ');
+      seatFor(f, l, i) {
+        const r = SEATS[f.cabin] || SEATS.economy, h = S.hash(this.b.pnr + l.flight + i);
+        return (r[0] + h % (r[1] - r[0] + 1)) + r[2][Math.floor(h / 8) % r[2].length];
       },
       gate(l) { const h = S.hash(this.b.pnr + l.from + l.flight); return 'ABCD'[h % 4] + (1 + Math.floor(h / 4) % 28); },
       boarding(l) { return S.time(l.depUtc - 40, AIR[l.from].tz); },
@@ -557,56 +559,51 @@
           }
           const url = URL.createObjectURL(blob), a = document.createElement('a');
           a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
-          this.msg = 'Picture saved to your downloads. You can also long-press or right-click it below.';
+          let copied = false; try { await navigator.clipboard.writeText(this.shareText); copied = true; } catch (e) { /* ignore */ }
+          this.msg = copied ? 'Picture saved and caption copied. Paste it with your picture.' : 'Picture saved to your downloads.';
         } catch (e) { this.msg = 'Could not make the picture on this browser.'; }
-      },
-      async copy() {
-        try { await navigator.clipboard.writeText(this.shareText); this.msg = 'Caption copied'; } catch (e) { this.msg = 'Copy blocked by this browser. Select the text and copy it yourself.'; }
       },
     },
     template: `
       <div>
         <div class="tkt-stack">
-          <template v-for="(f,k) in [b.out, b.inn].filter(Boolean)" :key="k">
-            <div class="tkt" :class="'tk-'+f.cabin" v-for="(l,li) in f.it.legs" :key="l.flight + l.depUtc"
-                 :style="{animationDelay: ((k*f.it.legs.length+li)*0.35+0.1)+'s'}" @mousemove="tilt" @mouseleave="untilt">
-              <div class="tk-main">
-                <div class="tk-top">
-                  <span class="tk-brand">✈ DaydreamAir</span>
-                  <span class="tk-class">{{cab(f.cabin)}}</span>
-                </div>
-                <div class="tk-route">
-                  <div class="tk-city"><small>FROM</small><b>{{l.from}}</b><span>{{AIR[l.from].city}}</span></div>
-                  <div class="tk-mid"><i></i><span class="tk-plane">✈</span><i></i><em>{{dur(l.dur)}}</em></div>
-                  <div class="tk-city r"><small>TO</small><b>{{l.to}}</b><span>{{AIR[l.to].city}}</span></div>
-                </div>
-                <div class="tk-info">
-                  <div class="wide"><small>Passenger</small><b>{{names}}</b></div>
-                  <div><small>Flight</small><b>{{l.flight}}</b></div>
-                  <div><small>Date</small><b>{{dt(l.depUtc,l.from)}}</b></div>
-                  <div><small>Boarding</small><b>{{boarding(l)}}</b></div>
-                  <div><small>Departs</small><b>{{tm(l.depUtc,l.from)}}</b></div>
-                  <div><small>Gate</small><b>{{gate(l)}}</b></div>
-                  <div><small>Seat</small><b>{{seats(f,l)}}</b></div>
-                </div>
-                <div class="tk-foot"><span>{{k===0?'OUTBOUND':'RETURN'}} · BOOKING {{b.pnr}}</span><span>{{tagline(f.cabin)}}</span></div>
+          <div class="tkt" :class="'tk-'+t.f.cabin" v-for="t in tickets" :key="t.k+'-'+t.l.flight+'-'+t.l.depUtc+'-'+t.pi"
+               :style="{animationDelay: (t.n*0.35+0.1)+'s'}" @mousemove="tilt" @mouseleave="untilt">
+            <div class="tk-main">
+              <div class="tk-top">
+                <span class="tk-brand"><svg class="pln" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12L15 10L9 3H7L10.5 10L5 10.5L3 7.5H1.5L3 12L1.5 16.5H3L5 13.5L10.5 14L7 21H9L15 14Z"/></svg> DaydreamAir</span>
+                <span class="tk-class">{{cab(t.f.cabin)}}</span>
               </div>
-              <div class="tk-stub">
-                <div class="tk-sc">{{l.from}} <span>✈</span> {{l.to}}</div>
-                <div class="tk-sg"><div><small>Seat</small><b>{{seats(f,l)}}</b></div><div><small>Gate</small><b>{{gate(l)}}</b></div><div><small>Group</small><b>{{group(f)}}</b></div></div>
-                <svg class="tk-bar" :viewBox="'0 0 '+bars(b.pnr+l.flight).width+' 40'" preserveAspectRatio="none" aria-hidden="true"><rect v-for="(r,i) in bars(b.pnr+l.flight).bars" :key="i" :x="r.x" y="0" :width="r.w" height="40"/></svg>
-                <div class="tk-pn">{{b.pnr}} · {{l.flight}}</div>
-                <span class="tk-void">NOT VALID FOR TRAVEL</span>
+              <div class="tk-route">
+                <div class="tk-city"><small>FROM</small><b>{{t.l.from}}</b><span>{{AIR[t.l.from].city}}</span></div>
+                <div class="tk-mid"><i></i><svg class="pln tk-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12L15 10L9 3H7L10.5 10L5 10.5L3 7.5H1.5L3 12L1.5 16.5H3L5 13.5L10.5 14L7 21H9L15 14Z"/></svg><i></i><em>{{dur(t.l.dur)}}</em></div>
+                <div class="tk-city r"><small>TO</small><b>{{t.l.to}}</b><span>{{AIR[t.l.to].city}}</span></div>
               </div>
-              <i class="tk-shine"></i>
+              <div class="tk-info">
+                <div class="wide"><small>Passenger</small><b>{{t.p.first}} {{t.p.last}}</b></div>
+                <div><small>Flight</small><b>{{t.l.flight}}</b></div>
+                <div><small>Date</small><b>{{dt(t.l.depUtc,t.l.from)}}</b></div>
+                <div><small>Boarding</small><b>{{boarding(t.l)}}</b></div>
+                <div><small>Departs</small><b>{{tm(t.l.depUtc,t.l.from)}}</b></div>
+                <div><small>Gate</small><b>{{gate(t.l)}}</b></div>
+                <div><small>Seat</small><b>{{seatFor(t.f,t.l,t.pi)}}</b></div>
+              </div>
+              <div class="tk-foot"><span>{{t.k===0?'OUTBOUND':'RETURN'}} · BOOKING {{b.pnr}}<template v-if="b.passengers.length>1"> · PASSENGER {{t.pi+1}} OF {{b.passengers.length}}</template></span><span>{{tagline(t.f.cabin)}}</span></div>
             </div>
-          </template>
+            <div class="tk-stub">
+              <div class="tk-sc">{{t.l.from}} <svg class="pln tk-pl2" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12L15 10L9 3H7L10.5 10L5 10.5L3 7.5H1.5L3 12L1.5 16.5H3L5 13.5L10.5 14L7 21H9L15 14Z"/></svg> {{t.l.to}}</div>
+              <div class="tk-sg"><div><small>Seat</small><b>{{seatFor(t.f,t.l,t.pi)}}</b></div><div><small>Gate</small><b>{{gate(t.l)}}</b></div><div><small>Group</small><b>{{group(t.f)}}</b></div></div>
+              <svg class="tk-bar" :viewBox="'0 0 '+bars(b.pnr+t.l.flight+t.pi).width+' 40'" preserveAspectRatio="none" aria-hidden="true"><rect v-for="(r,i) in bars(b.pnr+t.l.flight+t.pi).bars" :key="i" :x="r.x" y="0" :width="r.w" height="40"/></svg>
+              <div class="tk-pn">{{b.pnr}} · {{t.l.flight}}</div>
+              <span class="tk-void">NOT VALID FOR TRAVEL</span>
+            </div>
+            <i class="tk-shine"></i>
+          </div>
         </div>
         <p class="hint" v-if="b.addons && b.addons.length">Extras: {{b.addons.join(', ')}}</p>
         <div class="row" style="margin:12px 0">
-          <button class="btn sm" @click="showSim=!showSim"><template v-if="!showSim"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20M3.5 15.5l4.2 1.2 13-6.4c1.1-.6 1.4-1.9.6-2.6-.6-.5-1.5-.6-2.3-.2l-3.6 1.8L8 5.6 6.3 6.4l4.6 4.1-3.7 1.8-2.6-1.4-1.4.7z"/></svg></template>{{showSim ? 'Hide cockpit' : 'Board now'}}</button>
+          <button class="btn sm" @click="showSim=!showSim"><template v-if="!showSim"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20M3.5 15.5l4.2 1.2 13-6.4c1.1-.6 1.4-1.9.6-2.6-.6-.5-1.5-.6-2.3-.2l-3.6 1.8L8 5.6 6.3 6.4l4.6 4.1-3.7 1.8-2.6-1.4-1.4.7z"/></svg></template>{{showSim ? 'Hide cockpit' : "Let's fly!"}}</button>
           <button class="btn alt sm" @click="share()"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share my trip</button>
-          <button class="btn alt sm" @click="copy()"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy caption</button>
           <span class="hint">{{msg}}</span>
         </div>
         <flight-sim v-if="showSim" :b="b" style="margin-bottom:14px"></flight-sim>
@@ -640,16 +637,11 @@
       const sel = reactive({ out: null, inn: null });
       const addons = reactive({});
       const passengers = ref([{ first: '', last: '' }]);
-      const email = ref('');
       const booking = ref(null);
       const procMsg = ref(PROC[0]);
       const trips = ref([]);
       const openTrip = ref('');
       const toasts = ref([]);
-      const ttQuery = ref('');
-      const ttRegion = ref('All');
-      const ttDir = ref('out');
-      const ttOpen = reactive({});
 
       try { trips.value = JSON.parse(localStorage.getItem('daydream_trips') || '[]'); } catch (e) { trips.value = []; }
 
@@ -743,7 +735,7 @@
         step.value = 'passengers';
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      const passOk = computed(() => passengers.value.every((p) => p.first.trim() && p.last.trim()) && /.+@.+\..+/.test(email.value));
+      const passOk = computed(() => passengers.value.every((p) => p.first.trim() && p.last.trim()));
       function toggleAddon(id) { addons[id] = !addons[id]; }
 
       /* money (all fake) */
@@ -788,24 +780,10 @@
       function reset() {
         step.value = 'search'; view.value = 'book'; sel.out = null; sel.inn = null;
         Object.keys(addons).forEach((k) => delete addons[k]);
-        passengers.value = [{ first: '', last: '' }]; email.value = '';
+        passengers.value = [{ first: '', last: '' }];
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       function goto(v) { view.value = v; window.scrollTo({ top: 0 }); }
-
-      /* timetable */
-      const ttCountries = computed(() => {
-        const q = ttQuery.value.trim().toLowerCase();
-        return Object.values(CTRY).filter((c) => {
-          if (ttRegion.value !== 'All' && c.region !== ttRegion.value) return false;
-          if (!q) return true;
-          if (c.name.toLowerCase().includes(q)) return true;
-          return allAirports.some((a) => a.iso === c.iso && (a.city.toLowerCase().includes(q) || a.code.toLowerCase() === q));
-        }).sort((a, b) => (b.iso === 'AU') - (a.iso === 'AU') || a.name.localeCompare(b.name));
-      });
-      const ttRows = (iso) => S.countryRows(iso, ttDir.value === 'in');
-      const ttFirst = (iso) => ttRows(iso)[0];
-      function ttToggle(iso) { ttOpen[iso] = !ttOpen[iso]; }
 
       /* "someone just booked" */
       let timer = null;
@@ -930,12 +908,12 @@
         consent, consentOpen, setConsent, tipUrl: CFG.TIP_URL || '',
         ...more,
         view, step, mode, trip, domIso, fromIso, fromCode, toIso, toCode, departDate, returnDate, pax, error, outList, inList, sel, addons,
-        passengers, email, booking, procMsg, trips, openTrip, toasts, ttQuery, ttRegion, ttDir, ttOpen,
+        passengers, booking, procMsg, trips, openTrip, toasts,
         regions, countryGroups, domCountries, fromAirports, toAirports, fromA, toA, airportLabel, routeText, routeNodes, doneNodes, viaHub, isIntl,
         setMode, onDomCountry, onFromCountry, onToCountry, swap, surprise,
         stepNames, stepIndex, doSearch, pickOut, pickIn, toPassengers, passOk, toggleAddon,
         flightsRetail, addonsRetail, retailTotal, cabinName, pay, reset, goto, totalSaved,
-        ttCountries, ttRows, ttFirst, ttToggle, toastClick,
+        toastClick,
         CABINS, ADDONS, AIR, CTRY, HUB, S, money, tm, dt, routeOf, fmtDur, today: todayStr(0),
       };
     },
